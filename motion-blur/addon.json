@@ -8,5 +8,18 @@
   "entry": "motion-blur.exe",
   "scopes": ["clip_read", "clip_write", "progress"],
   "triggers": ["clip_action"],
-  "clip_actions": [{ "id": "blur", "title": "Motion blur" }]
+  "clip_actions": [{ "id": "blur", "title": "Motion blur" }],
+  "settings": [
+    { "id": "amount", "type": "number", "title": "Amount", "min": 0.1, "max": 2, "step": 0.05, "default": 1,
+      "description": "How much of each frame's time the blur covers: 1 is the whole frame, like a 360-degree shutter." },
+    { "id": "weighting", "type": "dropdown", "title": "Weighting", "default": "equal",
+      "description": "How the frames in the blur count: all the same, or the middle ones more.",
+      "options": [
+        { "value": "equal", "title": "Equal" },
+        { "value": "pyramid", "title": "Pyramid" },
+        { "value": "gaussian_sym", "title": "Gaussian" }
+      ] },
+    { "id": "gamma", "type": "number", "title": "Gamma", "min": 1, "max": 3, "step": 0.1, "default": 1,
+      "description": "Above 1, bright things leave brighter trails." }
+  ]
 }

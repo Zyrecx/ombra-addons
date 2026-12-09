@@ -18,8 +18,24 @@ using motion_blur::Blend;
 
 namespace {
 
-constexpr int   kOutFps = 60;
-constexpr float kGamma  = 1.0f;  // Blur's default: blend the stored values
+constexpr int kOutFps = 60;
+
+// The user's settings (addon.json "settings"); Ombra hands over each one, its default if unset.
+struct Options {
+    double                 amount    = 1.0;
+    motion_blur::Weighting weighting = motion_blur::Weighting::kEqual;
+    float                  gamma     = 1.0f;  // Blur's default: blend the stored values
+};
+
+Options ReadOptions(const ombra::Json& settings) {
+    Options o;
+    o.amount             = settings["amount"].Number(o.amount);
+    o.gamma              = static_cast<float>(settings["gamma"].Number(o.gamma));
+    const std::string& w = settings["weighting"].String();
+    if (w == "pyramid") o.weighting = motion_blur::Weighting::kPyramid;
+    if (w == "gaussian_sym") o.weighting = motion_blur::Weighting::kGaussianSym;
+    return o;
+}
 
 // Matches blend.hlsl's cbuffer.
 struct BlendConstants {
@@ -35,8 +51,9 @@ static_assert(sizeof(BlendConstants) % 16 == 0);
 // window of them into the output.
 class Blender {
 public:
-    bool Init(ID3D11Device* device, int width, int height, int depth) {
+    bool Init(ID3D11Device* device, int width, int height, int depth, float gamma) {
         depth_ = depth;
+        gamma_ = gamma;
         D3D11_TEXTURE2D_DESC desc{};
         desc.Width            = static_cast<UINT>(width);
         desc.Height           = static_cast<UINT>(height);
@@ -82,7 +99,7 @@ public:
             c.weights[k] = weights[k];
             c.slices[k]  = static_cast<uint32_t>(blend.frames[k] % depth_);
         }
-        c.gamma = kGamma;
+        c.gamma = gamma_;
         std::memcpy(mapped.pData, &c, sizeof(c));
         context->Unmap(constants_.Get(), 0);
 
@@ -106,6 +123,7 @@ public:
 
 private:
     int                              depth_ = 0;
+    float                            gamma_ = 1.0f;
     ComPtr<ID3D11Texture2D>          history_;
     ComPtr<ID3D11ShaderResourceView> history_view_;
     ComPtr<ID3D11VertexShader>       vs_;
@@ -118,6 +136,7 @@ private:
 
 // Exit codes: 0 made the clip; 1 failed (the log says why); 2 the clip is too slow to blur.
 int RunMotionBlur(ombra::Connection& ombra) {
+    const Options   options = ReadOptions(ombra.Settings());
     ombra::ClipInfo clip;
     if (!ombra.ReadClip(clip)) {
         ombra.Log("couldn't read the clip: " + ombra.ErrorMessage());
@@ -127,7 +146,7 @@ int RunMotionBlur(ombra::Connection& ombra) {
 
     motion_blur::Plan plan;
     std::string       why;
-    if (!motion_blur::MakePlan(clip.fps, kOutFps, 1.0, motion_blur::Weighting::kEqual, plan, why)) {
+    if (!motion_blur::MakePlan(clip.fps, kOutFps, options.amount, options.weighting, plan, why)) {
         ombra.Log(why);
         return 2;
     }
@@ -138,8 +157,8 @@ int RunMotionBlur(ombra::Connection& ombra) {
         return 1;
     }
     // The pass's own rate is the one its frames come at.
-    if (!motion_blur::MakePlan(pass.SourceFps(), static_cast<int>(pass.Fps()), 1.0, motion_blur::Weighting::kEqual,
-                               plan, why)) {
+    if (!motion_blur::MakePlan(pass.SourceFps(), static_cast<int>(pass.Fps()), options.amount, options.weighting, plan,
+                               why)) {
         ombra.Log(why);
         return 2;
     }
@@ -149,7 +168,7 @@ int RunMotionBlur(ombra::Connection& ombra) {
 
     motion_blur::Scheduler scheduler(plan);
     Blender                blender;
-    if (!blender.Init(pass.Device(), pass.Width(), pass.Height(), scheduler.Depth())) {
+    if (!blender.Init(pass.Device(), pass.Width(), pass.Height(), scheduler.Depth(), options.gamma)) {
         ombra.Log("couldn't create the blend's GPU resources");
         return 1;
     }

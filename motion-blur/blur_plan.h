@@ -54,8 +54,9 @@ inline std::vector<float> Weights(int n, Weighting kind) {
 // source frames per output frame the window is one frame and nothing would blur.
 inline bool MakePlan(double source_fps, int out_fps, double amount, Weighting kind, Plan& plan, std::string& why) {
     const int gap    = static_cast<int>(source_fps / out_fps + 1e-6);
-    int       window = static_cast<int>(gap * amount + 1e-6);
-    if (gap < 2 || window < 2) {
+    // A low amount may leave one frame per output frame: the clip at out_fps, unblurred.
+    int       window = std::max(1, static_cast<int>(gap * amount + 1e-6));
+    if (gap < 2) {
         why = "This clip runs at " + std::to_string(static_cast<int>(std::lround(source_fps))) +
               " fps. Motion blur needs " + std::to_string(2 * out_fps) +
               " fps or more: record at 120 fps or higher, or use Blur, which can interpolate.";

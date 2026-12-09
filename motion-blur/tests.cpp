@@ -34,6 +34,8 @@ void WindowSizes() {
     CHECK(PlanFor(240).window == 5);
     CHECK(PlanFor(360).window == 7);
     CHECK(PlanFor(240, 0.5).window == 3);
+    CHECK(PlanFor(120, 0.25).window == 1);  // too little to blend two frames: none
+    CHECK(PlanFor(120, 0.25).weights == std::vector<float>{1});
     CHECK(PlanFor(960, 4).window == kMaxWindow - 1);
     for (double fps : {30.0, 60.0, 90.0, 119.0}) {
         Plan        plan;
