@@ -59,7 +59,7 @@ inline bool MakePlan(double source_fps, int out_fps, double amount, Weighting ki
     if (gap < 2) {
         why = "This clip runs at " + std::to_string(static_cast<int>(std::lround(source_fps))) +
               " fps. Motion blur needs " + std::to_string(2 * out_fps) +
-              " fps or more: record at 120 fps or higher, or use Blur, which can interpolate.";
+              " fps or more: record at " + std::to_string(2 * out_fps) + " fps or higher.";
         return false;
     }
     if (window % 2 == 0) ++window;
