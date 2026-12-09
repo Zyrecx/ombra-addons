@@ -26,4 +26,4 @@ the SDK guide).
 
 ## Licence
 
-GPL-3.0-or-later (`LICENSE`), except `sdk/`, which is MIT.
+GPL-3.0 (`LICENSE`), except `sdk/`, which is MIT.
