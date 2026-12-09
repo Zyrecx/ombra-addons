@@ -1,0 +1,12 @@
+{
+  "id": "motion-blur",
+  "name": "Motion blur",
+  "version": "0.1.0",
+  "author": "Ombra",
+  "description": "Blends each frame with the frames around it, like a camera's shutter, and saves the clip at 60 fps. Needs a clip recorded at 120 fps or more.",
+  "api": 1,
+  "entry": "motion-blur.exe",
+  "scopes": ["clip_read", "clip_write", "progress"],
+  "triggers": ["clip_action"],
+  "clip_actions": [{ "id": "blur", "title": "Motion blur" }]
+}

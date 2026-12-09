@@ -1,0 +1,4 @@
+Ombra add-ons use the following third-party code.
+
+motion-blur/blur_plan.h: the blend window size and the weighting functions follow Blur
+(https://github.com/f0e/blur), src/vapoursynth/blur.py and blur/weighting.py, GPL-3.0.
