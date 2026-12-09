@@ -1,0 +1,46 @@
+cmake_minimum_required(VERSION 3.24)
+project(ombra_addons CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    add_compile_options(/W4 /permissive- /utf-8 /EHsc)
+    add_compile_definitions(UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
+
+# Shaders are compiled to headers at build time. fxc ships with the Windows SDK;
+# scripts/devenv.ps1 puts its x64 bin on PATH.
+find_program(FXC fxc REQUIRED)
+
+enable_testing()
+
+# --- Motion blur -------------------------------------------------------------------------------
+set(MB "${CMAKE_CURRENT_SOURCE_DIR}/motion-blur")
+set(MB_OUT "${CMAKE_CURRENT_BINARY_DIR}/motion-blur")
+set(MB_GEN "${CMAKE_CURRENT_BINARY_DIR}/generated/motion-blur")
+file(MAKE_DIRECTORY "${MB_GEN}")
+set(MB_SHADERS)
+foreach(stage IN ITEMS vs ps)
+    string(TOUPPER "${stage}" STAGE)
+    set(out "${MB_GEN}/blend_${stage}.h")
+    add_custom_command(
+        OUTPUT "${out}"
+        COMMAND "${FXC}" /nologo /O3 /T ${stage}_4_0 /E ${STAGE}Main /Vn kBlend${STAGE} /Fh "${out}" "${MB}/blend.hlsl"
+        DEPENDS "${MB}/blend.hlsl"
+        COMMENT "fxc blend.hlsl (${stage})"
+        VERBATIM)
+    list(APPEND MB_SHADERS "${out}")
+endforeach()
+
+# The add-on folder `ombra addon dev` links: build/<config>/motion-blur, holding addon.json and
+# the exe.
+add_executable(motion-blur WIN32 "${MB}/main.cpp" "${MB}/blur_plan.h" ${MB_SHADERS})
+target_include_directories(motion-blur PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk" "${MB_GEN}")
+set_target_properties(motion-blur PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${MB_OUT}")
+add_custom_command(TARGET motion-blur POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${MB}/addon.json" "${MB_OUT}/addon.json"
+    VERBATIM)
+
+add_executable(motion-blur-tests "${MB}/tests.cpp")
+add_test(NAME motion-blur COMMAND motion-blur-tests)
