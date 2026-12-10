@@ -148,6 +148,7 @@ int RunMotionBlur(ombra::Connection& ombra) {
     std::string       why;
     if (!motion_blur::MakePlan(clip.fps, kOutFps, options.amount, options.weighting, plan, why)) {
         ombra.Log(why);
+        ombra.Fail(why);  // the failure toast shows it
         return 2;
     }
 
@@ -160,6 +161,7 @@ int RunMotionBlur(ombra::Connection& ombra) {
     if (!motion_blur::MakePlan(pass.SourceFps(), static_cast<int>(pass.Fps()), options.amount, options.weighting, plan,
                                why)) {
         ombra.Log(why);
+        ombra.Fail(why);
         return 2;
     }
     ombra.Log("blending " + std::to_string(plan.window) + " frames per output frame, " +
