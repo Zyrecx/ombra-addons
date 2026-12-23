@@ -1,0 +1,29 @@
+{
+  "id": "game-events",
+  "name": "Game events",
+  "version": "0.1.0",
+  "author": "Ombra",
+  "description": "Marks your kills, deaths and wins in what you record, and can save a clip of the big ones. Counter-Strike 2 for now.",
+  "api": 1,
+  "min_ombra": "0.4.0",
+  "entry": "game-events.exe",
+  "scopes": ["clips", "cs2_data"],
+  "triggers": ["game"],
+  "games": ["cs2.exe"],
+  "settings": [
+    { "id": "cs2_kill", "type": "dropdown", "title": "Kill", "default": "marker", "options": [
+        { "value": "off", "title": "Off" }, { "value": "marker", "title": "Marker" }, { "value": "clip", "title": "Clip" }] },
+    { "id": "cs2_3k", "type": "dropdown", "title": "3K", "default": "marker", "options": [
+        { "value": "off", "title": "Off" }, { "value": "marker", "title": "Marker" }, { "value": "clip", "title": "Clip" }] },
+    { "id": "cs2_4k", "type": "dropdown", "title": "4K", "default": "marker", "options": [
+        { "value": "off", "title": "Off" }, { "value": "marker", "title": "Marker" }, { "value": "clip", "title": "Clip" }] },
+    { "id": "cs2_ace", "type": "dropdown", "title": "Ace (5K)", "default": "marker", "options": [
+        { "value": "off", "title": "Off" }, { "value": "marker", "title": "Marker" }, { "value": "clip", "title": "Clip" }] },
+    { "id": "cs2_death", "type": "dropdown", "title": "Death", "default": "marker", "options": [
+        { "value": "off", "title": "Off" }, { "value": "marker", "title": "Marker" }, { "value": "clip", "title": "Clip" }] },
+    { "id": "cs2_assist", "type": "dropdown", "title": "Assist", "default": "off", "options": [
+        { "value": "off", "title": "Off" }, { "value": "marker", "title": "Marker" }, { "value": "clip", "title": "Clip" }] },
+    { "id": "cs2_match", "type": "dropdown", "title": "Match won or lost", "default": "marker", "options": [
+        { "value": "off", "title": "Off" }, { "value": "marker", "title": "Marker" }, { "value": "clip", "title": "Clip" }] }
+  ]
+}

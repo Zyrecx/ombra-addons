@@ -44,3 +44,19 @@ add_custom_command(TARGET motion-blur POST_BUILD
 
 add_executable(motion-blur-tests "${MB}/tests.cpp")
 add_test(NAME motion-blur COMMAND motion-blur-tests)
+
+# --- Game events -------------------------------------------------------------------------------
+set(GE "${CMAKE_CURRENT_SOURCE_DIR}/game-events")
+set(GE_OUT "${CMAKE_CURRENT_BINARY_DIR}/game-events")
+add_executable(game-events WIN32 "${GE}/main.cpp" "${GE}/cs2_events.h")
+target_include_directories(game-events PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
+target_compile_definitions(game-events PRIVATE OMBRA_NO_FRAME_PASS)
+set_target_properties(game-events PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GE_OUT}")
+add_custom_command(TARGET game-events POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${GE}/addon.json" "${GE_OUT}/addon.json"
+    VERBATIM)
+
+add_executable(game-events-tests "${GE}/tests.cpp" "${GE}/cs2_events.h")
+target_include_directories(game-events-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
+target_compile_definitions(game-events-tests PRIVATE OMBRA_NO_FRAME_PASS)
+add_test(NAME game-events COMMAND game-events-tests)
