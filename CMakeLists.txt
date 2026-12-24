@@ -15,6 +15,20 @@ find_program(FXC fxc REQUIRED)
 
 enable_testing()
 
+# Copies an add-on's addon.json beside its exe whenever the manifest changes, without linking the
+# exe again.
+function(copy_manifest target source_dir out_dir)
+    file(MAKE_DIRECTORY "${out_dir}")
+    add_custom_command(
+        OUTPUT "${out_dir}/addon.json"
+        COMMAND "${CMAKE_COMMAND}" -E copy "${source_dir}/addon.json" "${out_dir}/addon.json"
+        DEPENDS "${source_dir}/addon.json"
+        COMMENT "${target}: addon.json"
+        VERBATIM)
+    add_custom_target(${target}-manifest DEPENDS "${out_dir}/addon.json")
+    add_dependencies(${target} ${target}-manifest)
+endfunction()
+
 # --- Motion blur -------------------------------------------------------------------------------
 set(MB "${CMAKE_CURRENT_SOURCE_DIR}/motion-blur")
 set(MB_OUT "${CMAKE_CURRENT_BINARY_DIR}/motion-blur")
@@ -38,9 +52,7 @@ endforeach()
 add_executable(motion-blur WIN32 "${MB}/main.cpp" "${MB}/blur_plan.h" ${MB_SHADERS})
 target_include_directories(motion-blur PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk" "${MB_GEN}")
 set_target_properties(motion-blur PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${MB_OUT}")
-add_custom_command(TARGET motion-blur POST_BUILD
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${MB}/addon.json" "${MB_OUT}/addon.json"
-    VERBATIM)
+copy_manifest(motion-blur "${MB}" "${MB_OUT}")
 
 add_executable(motion-blur-tests "${MB}/tests.cpp")
 add_test(NAME motion-blur COMMAND motion-blur-tests)
@@ -52,9 +64,7 @@ add_executable(game-events WIN32 "${GE}/main.cpp" "${GE}/cs2_events.h")
 target_include_directories(game-events PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
 target_compile_definitions(game-events PRIVATE OMBRA_NO_FRAME_PASS)
 set_target_properties(game-events PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GE_OUT}")
-add_custom_command(TARGET game-events POST_BUILD
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${GE}/addon.json" "${GE_OUT}/addon.json"
-    VERBATIM)
+copy_manifest(game-events "${GE}" "${GE_OUT}")
 
 add_executable(game-events-tests "${GE}/tests.cpp" "${GE}/cs2_events.h")
 target_include_directories(game-events-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
