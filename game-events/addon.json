@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "author": "Ombra",
   "description": "Marks your kills, deaths and wins in what you record, and can save a clip of the big ones. Counter-Strike 2 for now.",
+  "icon": "icon.png",
   "api": 1,
   "min_ombra": "0.4.0",
   "entry": "game-events.exe",

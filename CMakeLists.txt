@@ -15,17 +15,21 @@ find_program(FXC fxc REQUIRED)
 
 enable_testing()
 
-# Copies an add-on's addon.json beside its exe whenever the manifest changes, without linking the
-# exe again.
+# Copies an add-on's addon.json and icon.png beside its exe whenever they change, without linking
+# the exe again.
 function(copy_manifest target source_dir out_dir)
     file(MAKE_DIRECTORY "${out_dir}")
-    add_custom_command(
-        OUTPUT "${out_dir}/addon.json"
-        COMMAND "${CMAKE_COMMAND}" -E copy "${source_dir}/addon.json" "${out_dir}/addon.json"
-        DEPENDS "${source_dir}/addon.json"
-        COMMENT "${target}: addon.json"
-        VERBATIM)
-    add_custom_target(${target}-manifest DEPENDS "${out_dir}/addon.json")
+    set(copies)
+    foreach(name IN ITEMS addon.json icon.png)
+        add_custom_command(
+            OUTPUT "${out_dir}/${name}"
+            COMMAND "${CMAKE_COMMAND}" -E copy "${source_dir}/${name}" "${out_dir}/${name}"
+            DEPENDS "${source_dir}/${name}"
+            COMMENT "${target}: ${name}"
+            VERBATIM)
+        list(APPEND copies "${out_dir}/${name}")
+    endforeach()
+    add_custom_target(${target}-manifest DEPENDS ${copies})
     add_dependencies(${target} ${target}-manifest)
 endfunction()
 

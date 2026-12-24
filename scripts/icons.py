@@ -1,0 +1,63 @@
+# Draws the add-ons' pictures (<add-on>/icon.png) in the style of Ombra's mark: white shapes with a
+# soft light on near-black. They fill the square; Ombra rounds the corners. Needs numpy and Pillow.
+#   py scripts/icons.py
+import pathlib
+
+import numpy as np
+from PIL import Image
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+N, SIZE = 1536, 512  # drawn at N, saved at SIZE
+UNIT = 100 / N       # the shapes' coordinates run 0 to 100
+Y, X = np.mgrid[0:N, 0:N].astype(np.float32) * UNIT
+INK, DARK = (232, 233, 239), (17, 17, 20)
+
+
+# Shapes as signed distances: negative inside.
+def disc(x, y, r):
+    return np.hypot(X - x, Y - y) - r
+
+
+def box(x, y, w, h, r):
+    dx, dy = np.abs(X - x) - w / 2 + r, np.abs(Y - y) - h / 2 + r
+    return np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0) - r
+
+
+def capsule(x0, y0, x1, y1, r):
+    vx, vy = x1 - x0, y1 - y0
+    t = np.clip(((X - x0) * vx + (Y - y0) * vy) / (vx * vx + vy * vy), 0, 1)
+    return np.hypot(X - x0 - t * vx, Y - y0 - t * vy) - r
+
+
+def join(a, b, k):  # a union whose inner corners are rounded
+    h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+    return b * (1 - h) + a * h - k * h * (1 - h)
+
+
+def cover(d):
+    return np.clip(0.5 - d / UNIT, 0, 1)
+
+
+def light(d):
+    return 0.5 * np.exp(-np.maximum(d, 0) / 5)
+
+
+def draw(name, layers):
+    k = np.clip(np.hypot(X - 50, Y - 42) / 72, 0, 1)[..., None]
+    image = np.array((30, 30, 35)) * (1 - k) + np.array((11, 11, 13)) * k
+    for alpha, color in layers:
+        image = image * (1 - alpha[..., None]) + np.array(color) * alpha[..., None]
+    picture = Image.fromarray(np.clip(image, 0, 255).round().astype("uint8"), "RGB")
+    picture.resize((SIZE, SIZE), Image.LANCZOS).save(ROOT / name / "icon.png", optimize=True)
+
+
+# A controller.
+grips = np.minimum(capsule(27, 52, 22, 67, 9.5), capsule(73, 52, 78, 67, 9.5))
+pad = join(box(50, 45, 66, 32, 16), grips, 10)
+cross = np.minimum(box(34, 45, 15, 5, 1.8), box(34, 45, 5, 15, 1.8))
+buttons = np.minimum(disc(61, 49.5, 3.6), disc(69.5, 41, 3.6))
+draw("game-events", [(light(pad), INK), (cover(pad), INK), (cover(np.minimum(cross, buttons)), DARK)])
+
+# A ball and the places it was.
+trail = [(alpha * cover(disc(x, 50, 21)), INK) for x, alpha in ((30, 0.22), (42, 0.32), (54, 0.45), (66, 1))]
+draw("motion-blur", [(light(disc(66, 50, 21)), INK), *trail])
