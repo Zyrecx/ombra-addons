@@ -95,6 +95,61 @@ void Rounds() {
     CHECK(r.At(p, 60) == "cs2_kill");
 }
 
+// How long a 3K's clip waits for a 4K or an ace.
+void MoreMayCome() {
+    const auto all  = [](Cs2Event) { return true; };
+    const auto quad = [](Cs2Event e) { return e == Cs2Event::kQuad; };
+    const auto none = [](Cs2Event) { return false; };
+    Rig  r;
+    Post p;
+    CHECK(!r.tracker.MoreMayCome(all));  // no post yet
+    r.At(p);
+    p.kills = p.total = 3;
+    CHECK(r.At(p) == "cs2_kill cs2_kill cs2_3k");
+    CHECK(r.tracker.MoreMayCome(all));
+    CHECK(r.tracker.MoreMayCome(quad));
+    CHECK(!r.tracker.MoreMayCome(none));
+    p.kills = p.total = 4;
+    r.At(p);
+    CHECK(r.tracker.MoreMayCome(all));
+    CHECK(!r.tracker.MoreMayCome(quad));  // it came
+    p.round = "over";
+    r.At(p);
+    CHECK(!r.tracker.MoreMayCome(all));  // the round is decided
+    p.kills = p.total = 5;
+    CHECK(r.At(p) == "cs2_kill");  // after the end: no ace
+    CHECK(!r.tracker.MoreMayCome(all));
+    p.round = "freezetime", p.kills = 0;
+    r.At(p);
+    CHECK(!r.tracker.MoreMayCome(all));
+    p.round = "live", p.kills = 2, p.total = 7;
+    r.At(p);
+    p.round = "over", p.kills = 3, p.total = 8;  // the kill that ended the round
+    CHECK(r.At(p) == "cs2_3k");
+    CHECK(!r.tracker.MoreMayCome(all));
+
+    // What ends it: dying, watching someone else, the half, the main menu.
+    for (int how = 0; how < 4; ++how) {
+        Rig  one;
+        Post q;
+        one.At(q);
+        q.kills = q.total = 3;
+        one.At(q);
+        CHECK(one.tracker.MoreMayCome(all));
+        if (how == 0) q.health = 0;
+        if (how == 1) q.who = "2";
+        if (how == 2) q.phase = "intermission";
+        if (how == 3) q.map = "";
+        one.At(q);
+        CHECK(!one.tracker.MoreMayCome(all));
+    }
+    Rig  dm;  // no rounds, no 3K
+    Post d;
+    d.mode = "deathmatch";
+    dm.At(d);
+    CHECK(!dm.tracker.MoreMayCome(all));
+}
+
 void NumbersAsNumbers() {
     Rig  r;
     Post p;
@@ -231,6 +286,7 @@ void MatchEnd() {
 
 int main() {
     Rounds();
+    MoreMayCome();
     NumbersAsNumbers();
     StartedMidRound();
     Spectating();

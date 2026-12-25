@@ -51,6 +51,7 @@ public:
             return out;
         }
         const std::string& phase = map["phase"].String();
+        const std::string& round = state["round"]["phase"].String();
         const std::string& mode  = map["mode"].String();
         // Rounds, and two teams with a score: elsewhere (deathmatch) `round_kills` just grows.
         const bool rounds = mode == "competitive" || mode == "scrimcomp2v2" || mode == "casual";
@@ -60,7 +61,12 @@ public:
         if ((!live && !ended) || map["name"].String() != map_) have_ = false;
         map_   = map["name"].String();
         phase_ = phase;
-        Player(state, mode, rounds, live, now_ms, out);
+        // A round is decided once a post says "over". The kill that ended it may come in that same post;
+        // one in a later post is a kill, but no part of a 3K, 4K or ace.
+        const bool decided = round == "over" && round_ == "over";
+        round_ = round;
+        Player(state, mode, rounds && !decided, live, now_ms, out);
+        streak_open_ = rounds && live && have_ && in_step_ && alive_ && round == "live";
 
         // Told once a match; one already over when the add-on started isn't news.
         if (ended && phase == "gameover" && rounds && !team_.empty()) {
@@ -71,6 +77,13 @@ public:
             }
         }
         return out;
+    }
+
+    // True while the user may still get this round's 3K, 4K or ace, of those `wanted` says yes to.
+    template <typename Wanted>
+    bool MoreMayCome(const Wanted& wanted) const {
+        return streak_open_ && ((kills_ < 3 && wanted(Cs2Event::kTriple)) || (kills_ < 4 && wanted(Cs2Event::kQuad)) ||
+                                (kills_ < 5 && wanted(Cs2Event::kAce)));
     }
 
 private:
@@ -122,7 +135,7 @@ private:
         alive_   = alive;
     }
 
-    // The round's `n`th kill.
+    // The round's `n`th kill. `rounds`: it counts towards a 3K, 4K or ace.
     Moment Kill(int n, const std::string& mode, bool rounds, uint64_t now_ms) const {
         const double since = static_cast<double>(now_ms - streak_ms_) / 1000;
         if (rounds && n == 3) return {Cs2Event::kTriple, "kill", "3K", true, since};
@@ -133,9 +146,11 @@ private:
     }
 
     std::string map_, phase_, team_;
+    std::string round_;              // the last post's round phase
     bool        have_      = false;  // the numbers below are this match's
     bool        in_step_   = false;  // the last post was about the user
     bool        alive_     = false;
+    bool        streak_open_ = false;  // the round goes on and the user is alive in it
     int         kills_     = 0;      // this round's
     int         assists_   = 0;
     int         total_     = 0;
