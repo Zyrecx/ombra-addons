@@ -1,5 +1,6 @@
 # Draws the add-ons' pictures (<add-on>/icon.png) in the style of Ombra's mark: white shapes with a
-# soft light on near-black. They fill the square; Ombra rounds the corners. Needs numpy and Pillow.
+# soft light on near-black. They fill the square; Ombra rounds the corners. The README's copies
+# (docs/img/<add-on>.png) are small and already rounded. Needs numpy and Pillow.
 #   py scripts/icons.py
 import pathlib
 
@@ -8,6 +9,7 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 N, SIZE = 1536, 512  # drawn at N, saved at SIZE
+README_SIZE = 192
 UNIT = 100 / N       # the shapes' coordinates run 0 to 100
 Y, X = np.mgrid[0:N, 0:N].astype(np.float32) * UNIT
 INK, DARK = (232, 233, 239), (17, 17, 20)
@@ -48,7 +50,11 @@ def draw(name, layers):
     for alpha, color in layers:
         image = image * (1 - alpha[..., None]) + np.array(color) * alpha[..., None]
     picture = Image.fromarray(np.clip(image, 0, 255).round().astype("uint8"), "RGB")
-    picture.resize((SIZE, SIZE), Image.LANCZOS).save(ROOT / name / "icon.png", optimize=True)
+    picture = picture.resize((SIZE, SIZE), Image.LANCZOS)
+    picture.save(ROOT / name / "icon.png", optimize=True)
+    corners = Image.fromarray((cover(box(50, 50, 100, 100, 22)) * 255).round().astype("uint8"), "L")
+    picture.putalpha(corners.resize((SIZE, SIZE), Image.LANCZOS))
+    picture.resize((README_SIZE, README_SIZE), Image.LANCZOS).save(ROOT / "docs" / "img" / f"{name}.png", optimize=True)
 
 
 # A controller.

@@ -1,34 +1,57 @@
-# Ombra add-ons
+<p align="center">
+  <img src="docs/img/ombra-mark.svg" alt="" width="84">
+</p>
 
-The official add-ons for [Ombra](https://github.com/Zyrecx/ombra). Get them in Ombra, under
-Settings > Add-ons.
+<h1 align="center">Ombra add-ons</h1>
 
-| Add-on | What it does |
-|---|---|
-| [Game events](game-events) | Marks your best moments and can clip them for you. Comes with Ombra. Supported games: Counter-Strike 2, with more to come. |
-| [Motion blur](motion-blur) | Adds motion blur to clips recorded at 120 fps or more. |
+<p align="center">
+  <b>The official add-ons for <a href="https://github.com/Zyrecx/ombra">Ombra</a>.</b><br>
+  Get them in Ombra, under Settings &gt; Add-ons.
+</p>
 
-Want to make your own? Start with the [add-on guide](https://github.com/Zyrecx/ombra/blob/main/sdk/README.md).
+<p align="center">
+  <a href="https://github.com/Zyrecx/ombra/releases/latest">Get Ombra</a> &nbsp;·&nbsp; <a href="https://github.com/Zyrecx/ombra/blob/main/sdk/README.md">Make your own</a>
+</p>
 
-## Building
+<table align="center">
+<tr>
+<td width="112" align="center"><a href="game-events"><img src="docs/img/game-events.png" alt="" width="72"></a></td>
+<td><b><a href="game-events">Game events</a></b> &nbsp;·&nbsp; comes with Ombra<br>
+Marks your best moments and can clip them for you.<br>
+Supported games: Counter-Strike 2, with more to come.</td>
+</tr>
+<tr>
+<td width="112" align="center"><a href="motion-blur"><img src="docs/img/motion-blur.png" alt="" width="72"></a></td>
+<td><b><a href="motion-blur">Motion blur</a></b><br>
+Adds motion blur to a clip, from the clip's menu.<br>
+Needs a clip recorded at 120 fps or more, saves a new one at 60 fps.</td>
+</tr>
+</table>
 
-Windows, Visual Studio 2022 or later (Build Tools are enough) with the Windows SDK, CMake and
-Ninja.
+<p align="center">Both run sandboxed, with no internet access.</p>
 
+## Make your own
+
+An add-on is a small program in your own repo, and anyone can install it from its link. The
+[add-on guide](https://github.com/Zyrecx/ombra/blob/main/sdk/README.md) starts with a first one to build.
+
+<details>
+<summary><b>Build these from source</b></summary>
+
+Needs Visual Studio 2022 or later (or its Build Tools) with the Windows SDK, CMake and Ninja.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1   # -> build\Release, and runs the tests
 ```
-powershell -ExecutionPolicy Bypass -File build.ps1
-```
 
-builds into `build\Release` and runs the tests. Each add-on's folder there (for example
-`build\Release\motion-blur`) holds its `addon.json` and exe, ready to link with
-`ombra addon dev <folder>` and run with `ombra addon run <id> <clip>`, or `--game <exe>` in the
-clip's place for one that runs with a game (see
-[Trying your add-on](https://github.com/Zyrecx/ombra/blob/main/sdk/README.md#trying-your-add-on)).
+Then [link an add-on's folder](https://github.com/Zyrecx/ombra/blob/main/sdk/README.md#trying-your-add-on)
+from `build\Release` to try it in Ombra.
 
-`sdk/` is a copy of the headers in [Ombra's `sdk`](https://github.com/Zyrecx/ombra/tree/main/sdk), kept
-here so this repo builds on its own. It was taken at Ombra commit `ff1f604`; update it by copying the
-files again.
+`sdk/` is a copy of [Ombra's `sdk`](https://github.com/Zyrecx/ombra/tree/main/sdk) headers, taken at Ombra
+commit `ad66221`.
+
+</details>
 
 ## Licence
 
-GPL-3.0 (`LICENSE`), except `sdk/`, which is MIT.
+[GPL-3.0](LICENSE), except `sdk/`, which is [MIT](sdk/LICENSE).
