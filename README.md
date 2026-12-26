@@ -54,7 +54,7 @@ Then [link an add-on's folder](https://github.com/Zyrecx/ombra/blob/main/sdk/REA
 from `build\Release` to try it in Ombra.
 
 `sdk/` is a copy of [Ombra's `sdk`](https://github.com/Zyrecx/ombra/tree/main/sdk) headers, taken at Ombra
-commit `dc970b3`.
+commit `9922207`.
 
 </details>
 

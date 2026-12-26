@@ -447,6 +447,21 @@ inline HANDLE HandleOf(const Json& value) {
     return value.IsNumber() ? reinterpret_cast<HANDLE>(static_cast<uintptr_t>(value.Number())) : nullptr;
 }
 
+inline std::string Base64(const void* data, size_t bytes) {
+    static constexpr char kDigits[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const auto*           in = static_cast<const unsigned char*>(data);
+    std::string           out;
+    for (size_t i = 0; i < bytes; i += 3) {
+        const size_t   left = bytes - i;
+        const unsigned bits = in[i] << 16 | (left > 1 ? in[i + 1] << 8 : 0) | (left > 2 ? in[i + 2] : 0);
+        out += kDigits[bits >> 18];
+        out += kDigits[bits >> 12 & 63];
+        out += left > 1 ? kDigits[bits >> 6 & 63] : '=';
+        out += left > 2 ? kDigits[bits & 63] : '=';
+    }
+    return out;
+}
+
 }  // namespace detail
 
 // ---------------------------------------------------------------------------------------------
@@ -485,7 +500,7 @@ inline std::vector<TemplatePart> TemplateParts(std::string_view value, const std
 
 // Why Ombra started the add-on, from the hello's reply.
 struct Run {
-    std::string trigger;  // "clip_action", "clip_saved" or "game"
+    std::string trigger;  // "clip_action", "clip_saved", "game" or "desktop"
     std::string action;   // clip_action: its id from addon.json
     std::string path;     // clip_action, clip_saved: the clip (with scope clip_read), for showing; open it with ReadClip
     std::string game;     // game: its exe's name, "cs2.exe"
@@ -702,10 +717,24 @@ public:
     // Scope panels, in a game run: puts a panel up over the game, or replaces the one with that name
     // whole (README "On-screen panels"). `look` is what goes around the layout: "background",
     // "opacity"... At most 4 at once. After the first, and whenever it changes, a "panels" event's
-    // "shown" says whether they can be seen over the game.
+    // "shown" says whether they can be seen. A press of a button in one is a "panel_button" event with
+    // the "panel" and the "button".
     bool ShowPanel(std::string_view panel, Json layout, Json look = Json::Object()) {
         look.Set("panel", Json(panel)).Set("layout", std::move(layout));
         return Ok(Request("panel", std::move(look)));
+    }
+    // Scope panels: hands Ombra a picture you made while running, the bytes of a PNG or JPEG file, at
+    // most 45 KB. What comes back is its name for "picture" in a layout; empty:
+    // it was refused. Ombra keeps those your panels show and your last few others, until your run ends.
+    std::string AddPicture(const void* file, size_t bytes) {
+        if (bytes > 45 * 1024) {  // sent, it could be more than a message may hold, which ends the connection
+            Failed("bad_request", "\"image\" is over 45 KB");
+            return {};
+        }
+        Json fields = Json::Object();
+        fields.Set("image", Json(detail::Base64(file, bytes)));
+        const Json reply = Request("picture", std::move(fields));
+        return Ok(reply) ? reply["picture"].String() : std::string();
     }
     bool HidePanel(std::string_view panel) {
         Json fields = Json::Object();
