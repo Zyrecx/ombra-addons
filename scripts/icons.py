@@ -40,8 +40,8 @@ def cover(d):
     return np.clip(0.5 - d / UNIT, 0, 1)
 
 
-def light(d):
-    return 0.5 * np.exp(-np.maximum(d, 0) / 5)
+def light(d, strength=0.5, reach=5):
+    return strength * np.exp(-np.maximum(d, 0) / reach)
 
 
 def draw(name, layers):
@@ -75,3 +75,12 @@ ends = np.minimum(disc(50 - 30 * np.sin(np.radians(115)), 56 - 30 * np.cos(np.ra
 arc = np.minimum(np.where(np.abs(angle) <= 115, np.abs(np.hypot(X - 50, Y - 56) - 30) - 5, 1e3), ends)
 needle = np.minimum(disc(50, 56, 7), capsule(50, 56, 63, 39, 3.2))
 draw("performance", [(light(arc), INK), (0.45 * cover(arc), INK), (cover(np.maximum(arc, X - 50 - (56 - Y) * 0.76)), INK), (cover(needle), INK)])
+
+# A note over how far the song is.
+heads = np.minimum(disc(36, 58, 8.5), disc(63, 53, 8.5))
+stems = np.minimum(capsule(42, 57, 42, 32, 2.6), capsule(69, 52, 69, 27, 2.6))
+bend = np.maximum(np.abs(X - 55.5) - 14.1, np.abs(Y - 27 + (X - 55.5) * 0.185) - 4)
+beam = np.where(bend > 0, np.hypot(np.maximum(np.abs(X - 55.5) - 14.1, 0), np.maximum(np.abs(Y - 27 + (X - 55.5) * 0.185) - 4, 0)), bend) - 2
+note = np.minimum(np.minimum(heads, stems), beam)
+# Thin shapes close together catch each other's light: less of it.
+draw("mini-player", [(light(note, 0.3, 4), INK), (cover(note), INK), (0.32 * cover(capsule(24, 80, 76, 80, 3)), INK), (cover(capsule(24, 80, 52, 80, 3)), INK)])

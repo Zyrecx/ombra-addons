@@ -32,6 +32,12 @@ Needs a clip recorded at 120 fps or more, saves a new one at 60 fps.</td>
 Shows your fps over the game, and tells you when your clips lose frames.<br>
 Write the line yourself: GPU load, temperature, power and memory clock can go in it.</td>
 </tr>
+<tr>
+<td width="112" align="center"><a href="mini-player"><img src="docs/img/mini-player.png" alt="" width="72"></a></td>
+<td><b><a href="mini-player">Mini player</a></b><br>
+Shows the song or video that is playing, with its cover and buttons for previous, pause and next.<br>
+Over your game, or always on the desktop.</td>
+</tr>
 </table>
 
 <p align="center">All run sandboxed, with no internet access.</p>

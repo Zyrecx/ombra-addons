@@ -1,0 +1,89 @@
+{
+  "id": "mini-player",
+  "name": "Mini player",
+  "version": "0.1.0",
+  "author": "Ombra",
+  "description": "Shows the song or video that is playing, with its cover and buttons for previous, pause and next. Over your game, or always on the desktop.",
+  "icon": "icon.png",
+  "api": 1,
+  "min_ombra": "0.4.0",
+  "entry": "mini-player.exe",
+  "scopes": [
+    "panels",
+    "media"
+  ],
+  "triggers": [
+    "game",
+    "desktop"
+  ],
+  "games": [
+    "*"
+  ],
+  "panels": [
+    {
+      "id": "player",
+      "title": "Mini player",
+      "sample": {
+        "layout": {
+          "row": [
+            { "picture": "icon.png", "width": 44, "height": 44, "radius": "theme" },
+            {
+              "column": [
+                { "text": "Song title", "weight": "semibold", "max_width": 150 },
+                { "text": "Artist", "size": 12, "color": "muted", "max_width": 150 }
+              ],
+              "gap": 2
+            },
+            {
+              "row": [
+                { "button": "previous", "icon": "previous" },
+                { "button": "toggle", "icon": "pause" },
+                { "button": "next", "icon": "next" }
+              ],
+              "gap": 4
+            }
+          ],
+          "gap": 12
+        }
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "layout",
+      "type": "dropdown",
+      "title": "Layout",
+      "default": "compact",
+      "options": [
+        { "value": "compact", "title": "Compact" },
+        { "value": "large", "title": "Large cover" }
+      ]
+    }
+  ],
+  "l10n": {
+    "pt-BR": {
+      "name": "Miniplayer",
+      "description": "Mostra a música ou o vídeo que está tocando, com a capa e botões para voltar, pausar e avançar. Sobre o jogo ou sempre na área de trabalho.",
+      "panels": { "player": { "title": "Miniplayer" } },
+      "settings": {
+        "layout": { "title": "Layout", "options": { "compact": "Compacto", "large": "Capa grande" } }
+      }
+    },
+    "ru": {
+      "name": "Мини-плеер",
+      "description": "Показывает, какая песня или видео сейчас играет, с обложкой и кнопками «назад», «пауза» и «вперёд». Поверх игры или всегда на рабочем столе.",
+      "panels": { "player": { "title": "Мини-плеер" } },
+      "settings": {
+        "layout": { "title": "Вид", "options": { "compact": "Компактный", "large": "Большая обложка" } }
+      }
+    },
+    "zh-CN": {
+      "name": "迷你播放器",
+      "description": "显示正在播放的歌曲或视频，带有封面以及上一首、暂停和下一首按钮。可显示在游戏画面上，也可始终显示在桌面上。",
+      "panels": { "player": { "title": "迷你播放器" } },
+      "settings": {
+        "layout": { "title": "布局", "options": { "compact": "紧凑", "large": "大封面" } }
+      }
+    }
+  }
+}

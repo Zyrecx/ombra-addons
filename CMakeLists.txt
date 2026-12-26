@@ -88,3 +88,24 @@ add_executable(performance-tests "${PF}/tests.cpp" "${PF}/overlay_line.h")
 target_include_directories(performance-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
 target_compile_definitions(performance-tests PRIVATE OMBRA_NO_FRAME_PASS)
 add_test(NAME performance COMMAND performance-tests)
+
+# --- Mini player ---------------------------------------------------------------------------------
+set(MP "${CMAKE_CURRENT_SOURCE_DIR}/mini-player")
+set(MP_OUT "${CMAKE_CURRENT_BINARY_DIR}/mini-player")
+add_executable(mini-player WIN32 "${MP}/main.cpp" "${MP}/player.h" "${MP}/cover.h")
+target_include_directories(mini-player PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
+target_compile_definitions(mini-player PRIVATE OMBRA_NO_FRAME_PASS)
+set_target_properties(mini-player PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${MP_OUT}")
+copy_manifest(mini-player "${MP}" "${MP_OUT}")
+
+# To try it beside a player of your own: a build that sees only the app with this id. In a build folder of
+# its own, as build.ps1 always clears it.
+set(MINI_PLAYER_ONLY_APP "" CACHE STRING "The one app the mini player looks at; empty for all")
+if(MINI_PLAYER_ONLY_APP)
+    target_compile_definitions(mini-player PRIVATE "MINI_PLAYER_ONLY_APP=L\"${MINI_PLAYER_ONLY_APP}\"")
+endif()
+
+add_executable(mini-player-tests "${MP}/tests.cpp" "${MP}/player.h" "${MP}/cover.h")
+target_include_directories(mini-player-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
+target_compile_definitions(mini-player-tests PRIVATE OMBRA_NO_FRAME_PASS)
+add_test(NAME mini-player COMMAND mini-player-tests)
