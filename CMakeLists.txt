@@ -74,3 +74,17 @@ add_executable(game-events-tests "${GE}/tests.cpp" "${GE}/cs2_events.h")
 target_include_directories(game-events-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
 target_compile_definitions(game-events-tests PRIVATE OMBRA_NO_FRAME_PASS)
 add_test(NAME game-events COMMAND game-events-tests)
+
+# --- Performance overlay -----------------------------------------------------------------------
+set(PF "${CMAKE_CURRENT_SOURCE_DIR}/performance")
+set(PF_OUT "${CMAKE_CURRENT_BINARY_DIR}/performance")
+add_executable(performance WIN32 "${PF}/main.cpp" "${PF}/overlay_line.h")
+target_include_directories(performance PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
+target_compile_definitions(performance PRIVATE OMBRA_NO_FRAME_PASS)
+set_target_properties(performance PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PF_OUT}")
+copy_manifest(performance "${PF}" "${PF_OUT}")
+
+add_executable(performance-tests "${PF}/tests.cpp" "${PF}/overlay_line.h")
+target_include_directories(performance-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
+target_compile_definitions(performance-tests PRIVATE OMBRA_NO_FRAME_PASS)
+add_test(NAME performance COMMAND performance-tests)

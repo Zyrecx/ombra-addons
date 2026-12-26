@@ -1,0 +1,176 @@
+{
+  "id": "performance",
+  "name": "Performance overlay",
+  "version": "0.1.0",
+  "author": "Ombra",
+  "description": "Shows your frame rate over the game, and tells you when your clips lose frames. Write the line yourself, with the graphics card's load, temperature and more.",
+  "icon": "icon.png",
+  "api": 1,
+  "min_ombra": "0.4.0",
+  "entry": "performance.exe",
+  "scopes": [
+    "panels",
+    "performance"
+  ],
+  "triggers": [
+    "game"
+  ],
+  "games": [
+    "*"
+  ],
+  "panels": [
+    {
+      "id": "numbers",
+      "title": "Performance",
+      "sample": {
+        "layout": {
+          "column": [
+            {
+              "row": [
+                {
+                  "text": "144",
+                  "weight": "bold"
+                },
+                {
+                  "text": " fps",
+                  "color": "muted"
+                }
+              ],
+              "gap": 0
+            }
+          ],
+          "gap": 2
+        }
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "line",
+      "type": "template",
+      "title": "Text",
+      "description": "What the overlay says. A number that can't be read shows as –.",
+      "max_length": 120,
+      "default": "{fps} fps",
+      "variables": [
+        {
+          "id": "fps",
+          "title": "FPS",
+          "sample": "144"
+        },
+        {
+          "id": "gpu_load",
+          "title": "GPU load",
+          "sample": "97%"
+        },
+        {
+          "id": "gpu_temp",
+          "title": "GPU temperature",
+          "sample": "62 °C"
+        },
+        {
+          "id": "gpu_power",
+          "title": "GPU power",
+          "sample": "80%"
+        },
+        {
+          "id": "gpu_memory_clock",
+          "title": "GPU memory clock",
+          "sample": "2000 MHz"
+        },
+        {
+          "id": "dropped",
+          "title": "Frames lost",
+          "sample": "0"
+        }
+      ]
+    },
+    {
+      "id": "lost",
+      "type": "checkbox",
+      "title": "Warn when clips lose frames",
+      "description": "Adds a line while the clips you're recording miss frames.",
+      "default": true
+    }
+  ],
+  "l10n": {
+    "pt-BR": {
+      "name": "Painel de desempenho",
+      "description": "Mostra o FPS sobre o jogo e avisa quando seus clipes perdem quadros. Escreva a linha do seu jeito, com o uso e a temperatura da placa de vídeo e mais.",
+      "panels": {
+        "numbers": {
+          "title": "Desempenho"
+        }
+      },
+      "settings": {
+        "line": {
+          "title": "Texto",
+          "description": "O que o painel mostra. Um número que não pode ser lido aparece como –.",
+          "variables": {
+            "gpu_load": "Uso da GPU",
+            "gpu_temp": "Temperatura da GPU",
+            "gpu_power": "Energia da GPU",
+            "gpu_memory_clock": "Clock da memória da GPU",
+            "dropped": "Quadros perdidos"
+          }
+        },
+        "lost": {
+          "title": "Avisar quando os clipes perderem quadros",
+          "description": "Adiciona uma linha enquanto a gravação perde quadros."
+        }
+      }
+    },
+    "ru": {
+      "name": "Панель производительности",
+      "description": "Показывает FPS поверх игры и предупреждает, когда в клипах теряются кадры. Строку можно составить самому: загрузка и температура видеокарты и другое.",
+      "panels": {
+        "numbers": {
+          "title": "Производительность"
+        }
+      },
+      "settings": {
+        "line": {
+          "title": "Текст",
+          "description": "Что показывает панель. Если число нельзя узнать, вместо него «–».",
+          "variables": {
+            "gpu_load": "Загрузка GPU",
+            "gpu_temp": "Температура GPU",
+            "gpu_power": "Мощность GPU",
+            "gpu_memory_clock": "Частота памяти GPU",
+            "dropped": "Потеряно кадров"
+          }
+        },
+        "lost": {
+          "title": "Предупреждать о потере кадров",
+          "description": "Добавляет строку, пока в клипах теряются кадры."
+        }
+      }
+    },
+    "zh-CN": {
+      "name": "性能面板",
+      "description": "在游戏画面上显示帧率，并在剪辑丢帧时提醒你。显示的内容可以自己编写，还能加入显卡占用率、温度等信息。",
+      "panels": {
+        "numbers": {
+          "title": "性能"
+        }
+      },
+      "settings": {
+        "line": {
+          "title": "文本",
+          "description": "面板显示的内容。无法读取的数值显示为“–”。",
+          "variables": {
+            "gpu_load": "GPU 占用率",
+            "gpu_temp": "GPU 温度",
+            "gpu_power": "GPU 功耗",
+            "gpu_memory_clock": "GPU 显存频率",
+            "dropped": "丢失帧数"
+          }
+        },
+        "lost": {
+          "title": "剪辑丢帧时提醒",
+          "description": "录制的剪辑丢帧时多显示一行。"
+        }
+      }
+    }
+  }
+}

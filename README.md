@@ -26,9 +26,15 @@ Supported games: Counter-Strike 2, with more to come.</td>
 Adds motion blur to a clip, from the clip's menu.<br>
 Needs a clip recorded at 120 fps or more, saves a new one at 60 fps.</td>
 </tr>
+<tr>
+<td width="112" align="center"><a href="performance"><img src="docs/img/performance.png" alt="" width="72"></a></td>
+<td><b><a href="performance">Performance overlay</a></b><br>
+Shows your fps over the game, and tells you when your clips lose frames.<br>
+Write the line yourself: GPU load, temperature, power and memory clock can go in it.</td>
+</tr>
 </table>
 
-<p align="center">Both run sandboxed, with no internet access.</p>
+<p align="center">All run sandboxed, with no internet access.</p>
 
 ## Make your own
 
@@ -48,7 +54,7 @@ Then [link an add-on's folder](https://github.com/Zyrecx/ombra/blob/main/sdk/REA
 from `build\Release` to try it in Ombra.
 
 `sdk/` is a copy of [Ombra's `sdk`](https://github.com/Zyrecx/ombra/tree/main/sdk) headers, taken at Ombra
-commit `ad66221`.
+commit `dc970b3`.
 
 </details>
 

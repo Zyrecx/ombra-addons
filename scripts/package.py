@@ -18,7 +18,7 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = "Zyrecx/ombra-addons"
 # Add-ons in the catalog, each with its group in Browse. Game events isn't one: it comes with Ombra.
-GROUPS = {"motion-blur": "clips"}
+GROUPS = {"motion-blur": "clips", "performance": "playing"}
 
 
 def git(*args):

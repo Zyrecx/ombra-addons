@@ -452,6 +452,37 @@ inline HANDLE HandleOf(const Json& value) {
 // ---------------------------------------------------------------------------------------------
 // Connection: the add-on's line to Ombra.
 
+// A template setting's value in pieces: the user's text, and the variables in it by their ids.
+// `variables` are the ids addon.json gives the setting; any other {word} is text.
+//     std::string line;
+//     for (const auto& p : ombra::TemplateParts(ombra.Settings()["line"].String(), {"fps"}))
+//         line += p.variable ? std::to_string(fps) : p.text;
+struct TemplatePart {
+    bool        variable = false;
+    std::string text;  // the variable's id, or the text itself
+};
+inline std::vector<TemplatePart> TemplateParts(std::string_view value, const std::vector<std::string>& variables) {
+    std::vector<TemplatePart> parts;
+    size_t                    text = 0;  // where the text not yet in `parts` starts
+    const auto flush = [&](size_t end) {
+        if (end > text) parts.push_back({false, std::string(value.substr(text, end - text))});
+    };
+    for (size_t at = value.find('{'); at != std::string_view::npos; at = value.find('{', at)) {
+        const std::string* found = nullptr;
+        for (const std::string& v : variables)
+            if (value.substr(at + 1, v.size()) == v && value.substr(at + 1 + v.size(), 1) == "}") found = &v;
+        if (!found) {
+            ++at;
+            continue;
+        }
+        flush(at);
+        parts.push_back({true, *found});
+        text = at += found->size() + 2;
+    }
+    flush(value.size());
+    return parts;
+}
+
 // Why Ombra started the add-on, from the hello's reply.
 struct Run {
     std::string trigger;  // "clip_action", "clip_saved" or "game"
@@ -649,6 +680,37 @@ public:
         if (fraction >= 0) fields.Set("fraction", fraction < 1 ? fraction : 1.0);
         if (!text.empty()) fields.Set("text", Json(text));
         return Ok(Request("progress", std::move(fields)));
+    }
+    // Scope performance, in a game run: from now on a "numbers" event comes once a second, its
+    // "numbers" holding those of `names` that could be read just then: "fps", "gpu_load", "gpu_temp",
+    // "gpu_power", "gpu_memory_clock", "dropped" (README "Performance numbers"). Calling it again
+    // replaces the list; an empty one ends the events. `unreadable` gets the names this game doesn't
+    // let Ombra read. Error: no_game (a run from the command line, and the game isn't running yet).
+    bool WatchNumbers(const std::vector<std::string>& names, std::vector<std::string>* unreadable = nullptr) {
+        Json want = Json::Array();
+        for (const std::string& n : names) want.Push(Json(n));
+        Json fields = Json::Object();
+        fields.Set("want", std::move(want));
+        const Json reply = Request("numbers", std::move(fields));
+        if (!Ok(reply)) return false;
+        if (unreadable) {
+            unreadable->clear();
+            for (const Json& n : reply["unreadable"].Items()) unreadable->push_back(n.String());
+        }
+        return true;
+    }
+    // Scope panels, in a game run: puts a panel up over the game, or replaces the one with that name
+    // whole (README "On-screen panels"). `look` is what goes around the layout: "background",
+    // "opacity"... At most 4 at once. After the first, and whenever it changes, a "panels" event's
+    // "shown" says whether they can be seen over the game.
+    bool ShowPanel(std::string_view panel, Json layout, Json look = Json::Object()) {
+        look.Set("panel", Json(panel)).Set("layout", std::move(layout));
+        return Ok(Request("panel", std::move(look)));
+    }
+    bool HidePanel(std::string_view panel) {
+        Json fields = Json::Object();
+        fields.Set("panel", Json(panel));
+        return Ok(Request("panel", std::move(fields)));
     }
     // Lines into Ombra's log, named after the add-on (no scope needed). Each line is cut at 1000
     // bytes; Ombra's log keeps the first 500 lines of a run. A developer's add-on's lines also

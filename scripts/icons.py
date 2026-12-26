@@ -67,3 +67,11 @@ draw("game-events", [(light(pad), INK), (cover(pad), INK), (cover(np.minimum(cro
 # A ball and the places it was.
 trail = [(alpha * cover(disc(x, 50, 21)), INK) for x, alpha in ((30, 0.22), (42, 0.32), (54, 0.45), (66, 1))]
 draw("motion-blur", [(light(disc(66, 50, 21)), INK), *trail])
+
+# A gauge: an arc open at the bottom, and its needle.
+angle = np.degrees(np.arctan2(X - 50, 56 - Y))  # 0 is up, clockwise
+ends = np.minimum(disc(50 - 30 * np.sin(np.radians(115)), 56 - 30 * np.cos(np.radians(115)), 5),
+                  disc(50 + 30 * np.sin(np.radians(115)), 56 - 30 * np.cos(np.radians(115)), 5))
+arc = np.minimum(np.where(np.abs(angle) <= 115, np.abs(np.hypot(X - 50, Y - 56) - 30) - 5, 1e3), ends)
+needle = np.minimum(disc(50, 56, 7), capsule(50, 56, 63, 39, 3.2))
+draw("performance", [(light(arc), INK), (0.45 * cover(arc), INK), (cover(np.maximum(arc, X - 50 - (56 - Y) * 0.76)), INK), (cover(needle), INK)])
