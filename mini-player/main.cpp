@@ -265,6 +265,7 @@ private:
                     std::string artist = mini_player::OneLine(winrt::to_string(words.Artist()));
                     app.silent         = title.empty() && artist.empty();
                     if (!app.silent) {
+                        if (app.answered && (title != app.title || artist != app.artist)) app.cover_changed = true;
                         app.picture = words.Thumbnail();
                         app.title   = std::move(title);
                         app.artist  = std::move(artist);
@@ -436,7 +437,7 @@ private:
             TakeCover(in ? mini_player::SmallCover(in.Get()) : std::string());
         } else if (state == Question<Streams::IBuffer>::State::kFailed) {
             cover_retry_.Failed(now);
-            TakeCover({});
+            if (!SongShown()) TakeCover({});
         } else if (hold_ && now >= hold_) {
             if (!SongShown()) cover_.clear();  // the last song's
         } else {
