@@ -16,6 +16,7 @@
     "game",
     "desktop"
   ],
+  "preview_settings": true,
   "games": [
     "*"
   ],
