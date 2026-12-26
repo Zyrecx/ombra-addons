@@ -41,7 +41,9 @@ constexpr DWORD kLookMs = 50, kBusyLookMs = 10, kHiddenLookMs = 200;
 // A new song comes as several changes in a row: they are read once, this long after the first.
 constexpr uint64_t kSettleMs = 80;
 // Nothing here waits for another app, which may hang. Without an answer for this long it is asked again later.
-constexpr uint64_t kAnswerMs = 2000;
+// GetCurrentSession would wait, so it isn't used. GetSessions has a thread of its own and is waited for as long
+// as it takes: until then the list stays as it was.
+constexpr uint64_t kAnswerMs = 2000, kForever = UINT64_MAX;
 // Between two songs some players stop, or have no title: for this long they stay as they were.
 constexpr uint64_t kGapMs = 1500;
 // A new song's words wait this long for its cover, so the panel changes once.
@@ -50,7 +52,8 @@ constexpr uint64_t kCoverMs = 500;
 constexpr uint64_t kListMs = 300;
 constexpr uint64_t kMaxPicture = 16 * 1024 * 1024;
 
-using Words = GlobalSystemMediaTransportControlsSessionMediaProperties;
+using Words  = GlobalSystemMediaTransportControlsSessionMediaProperties;
+using Medias = winrt::Windows::Foundation::Collections::IVectorView<Media>;
 
 // A question to Windows or another app, whose answer is looked for now and then.
 template <typename T>
@@ -58,7 +61,9 @@ class Question {
 public:
     enum class State { kNone, kWaiting, kAnswered, kFailed };
 
-    void Ask(winrt::Windows::Foundation::IAsyncOperation<T> op, uint64_t now) { op_ = std::move(op), since_ = now; }
+    void Ask(winrt::Windows::Foundation::IAsyncOperation<T> op, uint64_t now, uint64_t patience = kAnswerMs) {
+        op_ = std::move(op), since_ = now, patience_ = patience;
+    }
     bool Asked() const { return op_ != nullptr; }
     void Drop() {
         const auto op = std::exchange(op_, nullptr);
@@ -75,7 +80,7 @@ public:
         const auto op = std::exchange(op_, nullptr);
         try {
             const AsyncStatus status = op.Status();
-            if (status == AsyncStatus::Started && now - since_ < kAnswerMs) {
+            if (status == AsyncStatus::Started && now - since_ < patience_) {
                 op_ = op;
                 return State::kWaiting;
             }
@@ -91,8 +96,13 @@ public:
 
 private:
     winrt::Windows::Foundation::IAsyncOperation<T> op_{nullptr};
-    uint64_t                                       since_ = 0;
+    uint64_t                                       since_ = 0, patience_ = 0;
 };
+
+winrt::Windows::Foundation::IAsyncOperation<Medias> ReadSessions(Manager from) {
+    co_await winrt::resume_background();  // doesn't return while one of the apps hangs
+    co_return from.GetSessions();
+}
 
 // The picture's file. Null when it is empty or absurdly large.
 winrt::Windows::Foundation::IAsyncOperation<Streams::IBuffer> ReadPicture(Streams::IRandomAccessStreamReference from) {
@@ -120,7 +130,12 @@ public:
         if (settled) due_ = 0;
 
         bool look = settled || (recheck_ && now >= recheck_);
-        if (watch_retry_.Due(now) || (settled && apps_changed_.exchange(false))) Watch(now);
+        if (watch_retry_.Due(now) || (settled && apps_changed_.exchange(false))) watch_ = true;
+        if (watch_ && !sessions_asked_.Asked()) {  // one at a time: each unanswered one holds a thread
+            watch_ = false;
+            sessions_asked_.Ask(ReadSessions(manager_), now, kForever);
+        }
+        Watch(now);
         if (!manager_) return kLookMs;
         for (const auto& app : coming_) ReadWords(*app, true, now);
         if (Adopt(now)) look = true;
@@ -165,7 +180,8 @@ public:
             }
             if (button == "next") media.TrySkipNextAsync();
             if (button == "previous") media.TrySkipPreviousAsync();
-        } catch (const winrt::hresult_error&) {  // it closed meanwhile; that comes as a change too
+        } catch (const winrt::hresult_error&) {
+            Lost(GetTickCount64());
         }
     }
 
@@ -194,6 +210,11 @@ private:
         SetEvent(changed_.get());
     }
 
+    // A session failed: it closed, which comes as a change too, or the service is gone, which nothing tells.
+    void Lost(uint64_t now) {
+        if (!watch_retry_.Waiting()) watch_retry_.Failed(now);
+    }
+
     void Open(uint64_t now) {
         try {
             Manager manager{nullptr};
@@ -203,8 +224,7 @@ private:
                     apps_changed_ = true;
                     Heard();
                 });
-                on_current_ = manager.CurrentSessionChanged(winrt::auto_revoke, [this](auto&&, auto&&) { Heard(); });
-                manager_    = manager;
+                manager_ = manager;
                 return;
             }
             if (state == Question<Manager>::State::kWaiting) return;
@@ -222,10 +242,14 @@ private:
     // Hears of every app's changes, not only the followed one's: another may start to play. The new list
     // takes over once each has said what it plays, by which it is recognised.
     void Watch(uint64_t now) {
+        Medias     sessions{nullptr};
+        const auto state = sessions_asked_.Look(now, sessions);
+        if (state == Question<Medias>::State::kNone || state == Question<Medias>::State::kWaiting) return;
         coming_.clear();
         if (!adopt_by_) adopt_by_ = now + kListMs;
         try {
-            for (const Media& media : manager_.GetSessions()) {
+            if (!sessions) throw winrt::hresult_error(E_FAIL);
+            for (const Media& media : sessions) {
 #ifdef MINI_PLAYER_ONLY_APP  // a test build leaves the other apps alone
                 if (media.SourceAppUserModelId() != MINI_PLAYER_ONLY_APP) continue;
 #endif
@@ -244,6 +268,7 @@ private:
         } catch (const winrt::hresult_error&) {  // one closed meanwhile, or the service is gone
             coming_.clear();
             adopt_by_ = 0;
+            watch_    = false;  // not before the retry
             watch_retry_.Failed(now);
             if (++watch_failed_ < 3) return;
             watch_failed_ = 0;
@@ -326,12 +351,6 @@ private:
     void List(uint64_t now) {
         using Status = GlobalSystemMediaTransportControlsSessionPlaybackStatus;
         recheck_ = 0;
-        std::string current;
-        try {
-            if (const Media media = manager_.GetCurrentSession()) current = winrt::to_string(media.SourceAppUserModelId());
-        } catch (const winrt::hresult_error&) {
-            watch_retry_.Failed(now);
-        }
         for (const auto& app : apps_) {
             bool has = false;
             try {
@@ -348,8 +367,8 @@ private:
                 }
             } catch (const winrt::hresult_error&) {  // another app's trouble is no reason to end
                 has = false;
+                Lost(now);
             }
-            app->session.current = !current.empty() && app->name == current;
             if (has) {
                 app->listed = true, app->gap = 0;
             } else if (app->listed) {
@@ -467,6 +486,8 @@ private:
 
     std::vector<std::shared_ptr<App>> apps_, coming_;  // in use, and the next list while they answer
     uint64_t                          adopt_by_ = 0;  // when it takes over at the latest; 0: there is none
+    bool                              watch_ = false;  // the list is to be asked for
+    Question<Medias>                  sessions_asked_;
     mini_player::Retry                watch_retry_;
     int                               watch_failed_ = 0;
     uint64_t                          last_id_      = 0;
@@ -481,8 +502,7 @@ private:
     uint64_t                   hold_ = 0;            // until when the panel waits for it
     std::string                sent_;                // the layout that is up, empty for none
 
-    Manager::SessionsChanged_revoker       on_apps_;
-    Manager::CurrentSessionChanged_revoker on_current_;
+    Manager::SessionsChanged_revoker on_apps_;
 };
 
 }  // namespace

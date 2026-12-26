@@ -27,49 +27,49 @@ using Sessions = std::vector<Session>;
 void ItGoesWhereSomethingPlays() {
     Follower f;
     CHECK(f.Look({}) == -1);
-    CHECK(f.Look({{"a", false, false}, {"b", false, true}}) == 1);  // Windows' choice
-    CHECK(f.Look({{"a", false, true}, {"b", false, false}}) == 1);  // not from one paused player to another
-    CHECK(f.Look({{"a", true, false}, {"b", false, true}}) == 0);
-    CHECK(f.Look({{"a", true, false}, {"b", true, true}}) == 0);  // still playing: it stays
-    CHECK(f.Look({{"a", false, false}, {"b", true, false}}) == 1);
-    CHECK(f.Look({{"a", false, false}}) == 0);
+    CHECK(f.Look({{"a", false}, {"b", false}}) == 0);
+    CHECK(f.Look({{"b", false}, {"a", false}}) == 1);  // not from one paused player to another
+    CHECK(f.Look({{"a", true}, {"b", false}}) == 0);
+    CHECK(f.Look({{"a", true}, {"b", true}}) == 0);  // still playing: it stays
+    CHECK(f.Look({{"a", false}, {"b", true}}) == 1);
+    CHECK(f.Look({{"a", false}}) == 0);
     CHECK(f.Look({}) == -1);
 }
 
 void WhatTheUserSwitchedToStays() {
     Follower       f;
-    const Sessions both{{"a", true, true}, {"b", true, false}};
+    const Sessions both{{"a", true}, {"b", true}};
     CHECK(f.Look(both) == 0);
     CHECK(f.Switch(both) == 1);
     CHECK(f.Look(both) == 1);
     // Paused, with the other playing on all along.
-    CHECK(f.Look({{"a", true, true}, {"b", false, false}}) == 1);
+    CHECK(f.Look({{"a", true}, {"b", false}}) == 1);
     // The other one pauses and starts again: now it is the one meant.
-    CHECK(f.Look({{"a", false, true}, {"b", false, false}}) == 1);
-    CHECK(f.Look({{"a", true, true}, {"b", false, false}}) == 0);
+    CHECK(f.Look({{"a", false}, {"b", false}}) == 1);
+    CHECK(f.Look({{"a", true}, {"b", false}}) == 0);
     // From here it follows by itself again.
-    CHECK(f.Look({{"a", false, true}, {"b", true, false}}) == 1);
+    CHECK(f.Look({{"a", false}, {"b", true}}) == 1);
 }
 
 void SwitchingToAPausedOne() {
     Follower       f;
-    const Sessions s{{"a", true, true}, {"b", false, false}, {"c", false, false}};
+    const Sessions s{{"a", true}, {"b", false}, {"c", false}};
     CHECK(f.Look(s) == 0);
     CHECK(f.Switch(s) == 1);
     CHECK(f.Look(s) == 1);
     CHECK(f.Switch(s) == 2);
     CHECK(f.Switch(s) == 0);  // round
     CHECK(f.Switch(s) == 1);
-    CHECK(f.Look({{"a", true, true}, {"c", false, false}}) == 0);                     // it closed
-    CHECK(f.Look({{"a", true, true}, {"b", false, false}, {"c", false, false}}) == 0);  // back, and no longer chosen
-    CHECK(f.Look({{"b", false, false}, {"a", true, true}}) == 1);                     // in another order
+    CHECK(f.Look({{"a", true}, {"c", false}}) == 0);                // it closed
+    CHECK(f.Look({{"a", true}, {"b", false}, {"c", false}}) == 0);  // back, and no longer chosen
+    CHECK(f.Look({{"b", false}, {"a", true}}) == 1);                // in another order
 }
 
 void SwitchingWithNobodyElse() {
     Follower f;
     CHECK(f.Switch({}) == -1);
-    CHECK(f.Switch({{"a", false, false}}) == 0);
-    CHECK(f.Look({{"a", false, false}, {"b", true, false}}) == 1);  // it wasn't a choice
+    CHECK(f.Switch({{"a", false}}) == 0);
+    CHECK(f.Look({{"a", false}, {"b", true}}) == 1);  // it wasn't a choice
 }
 
 Track Song() {

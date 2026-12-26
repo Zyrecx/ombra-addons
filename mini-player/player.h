@@ -14,7 +14,6 @@ namespace mini_player {
 struct Session {
     std::string id;
     bool        playing = false;
-    bool        current = false;  // the one Windows gives the media keys to
 };
 
 // Which of the players the panel is about. By itself it goes where something plays; the one the user
@@ -50,13 +49,13 @@ private:
         return -1;
     }
 
-    // One that plays before one that doesn't, then the one followed, then Windows' choice. So a paused
+    // One that plays before one that doesn't, then the one followed, then the first. So a paused
     // player doesn't lose the panel to another paused one.
     int Best(const std::vector<Session>& sessions) const {
         int best = -1, best_score = -1;
         for (size_t i = 0; i < sessions.size(); ++i) {
             const Session& s     = sessions[i];
-            const int      score = (s.playing ? 4 : 0) + (s.id == id_ ? 2 : 0) + (s.current ? 1 : 0);
+            const int      score = (s.playing ? 2 : 0) + (s.id == id_ ? 1 : 0);
             if (score > best_score) best = static_cast<int>(i), best_score = score;
         }
         return best;
@@ -121,6 +120,7 @@ public:
         if (times_ < 5) ++times_;
     }
     void Answered() { at_ = 0, times_ = 0; }
+    bool Waiting() const { return at_ != 0; }
     // True once, when the time has come.
     bool Due(uint64_t now) {
         if (!at_ || now < at_) return false;
