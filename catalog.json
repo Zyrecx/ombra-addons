@@ -1,0 +1,24 @@
+{
+  "catalog": 1,
+  "addons": [
+    {
+      "id": "motion-blur",
+      "version": "0.1.0",
+      "type": "addon",
+      "api": 1,
+      "url": "https://github.com/Zyrecx/ombra-addons/releases/download/motion-blur-v0.1.0/motion-blur-0.1.0.zip",
+      "size": 233552,
+      "sha256": "263a90d3c8b8d39ee77206ce1b7f4cbec62150918b8ea01094abc8dc32d335d9",
+      "published": "2026-12-27T03:09:39Z",
+      "group": "clips",
+      "access": "confined",
+      "name": "Motion blur",
+      "author": "Ombra",
+      "description": "Blends each frame with the frames around it, like a camera's shutter, and saves the clip at 60 fps. Needs a clip recorded at 120 fps or more.",
+      "icon": {
+        "url": "https://raw.githubusercontent.com/Zyrecx/ombra-addons/eb2191e7191d5f572f1d6892e69e5a2616b834c8/motion-blur/icon.png",
+        "sha256": "5bbed927e1eb9d814e84756dd4b108f8d4032fc1324d3a96626bc49c46556a9d"
+      }
+    }
+  ]
+}
