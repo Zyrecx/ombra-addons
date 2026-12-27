@@ -2,6 +2,82 @@
   "catalog": 1,
   "addons": [
     {
+      "id": "mini-player",
+      "version": "0.1.0",
+      "type": "addon",
+      "api": 1,
+      "url": "https://github.com/Zyrecx/ombra-addons/releases/download/mini-player-v0.1.0/mini-player-0.1.0.zip",
+      "size": 260264,
+      "sha256": "7411b72ae2f2a65a5402c60386d30a9220b94b1d20628c428f6df3032a0cc661",
+      "published": "2026-12-27T03:09:55Z",
+      "group": "playing",
+      "access": "confined",
+      "name": "Mini player",
+      "author": "Ombra",
+      "description": "Shows the song or video that is playing, with its cover and buttons for previous, pause and next. Over your game, or always on the desktop.",
+      "icon": {
+        "url": "https://raw.githubusercontent.com/Zyrecx/ombra-addons/2a39e674b3b994d2220e5c49378dcb3e6f4364ee/mini-player/icon.png",
+        "sha256": "315898357ce284a501988effeb714de5c88e536c7e5f534beadb5fd53fa1776a"
+      },
+      "min_ombra": "0.4.0",
+      "l10n": {
+        "pt-BR": {
+          "name": "Miniplayer",
+          "description": "Mostra a música ou o vídeo que está tocando, com a capa e botões para voltar, pausar e avançar. Sobre o jogo ou sempre na área de trabalho.",
+          "panels": {
+            "player": {
+              "title": "Miniplayer"
+            }
+          },
+          "settings": {
+            "layout": {
+              "title": "Layout",
+              "options": {
+                "compact": "Compacto",
+                "large": "Capa grande"
+              }
+            }
+          }
+        },
+        "ru": {
+          "name": "Мини-плеер",
+          "description": "Показывает, какая песня или видео сейчас играет, с обложкой и кнопками «назад», «пауза» и «вперёд». Поверх игры или всегда на рабочем столе.",
+          "panels": {
+            "player": {
+              "title": "Мини-плеер"
+            }
+          },
+          "settings": {
+            "layout": {
+              "title": "Вид",
+              "options": {
+                "compact": "Компактный",
+                "large": "Большая обложка"
+              }
+            }
+          }
+        },
+        "zh-CN": {
+          "name": "迷你播放器",
+          "description": "显示正在播放的歌曲或视频，带有封面以及上一首、暂停和下一首按钮。可显示在游戏画面上，也可始终显示在桌面上。",
+          "panels": {
+            "player": {
+              "title": "迷你播放器"
+            }
+          },
+          "settings": {
+            "layout": {
+              "title": "布局",
+              "options": {
+                "compact": "紧凑",
+                "large": "大封面"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "performance",
       "version": "0.1.0",
       "type": "addon",
