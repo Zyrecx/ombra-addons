@@ -2,6 +2,106 @@
   "catalog": 1,
   "addons": [
     {
+      "id": "performance",
+      "version": "0.1.0",
+      "type": "addon",
+      "api": 1,
+      "url": "https://github.com/Zyrecx/ombra-addons/releases/download/performance-v0.1.0/performance-0.1.0.zip",
+      "size": 250255,
+      "sha256": "9ce9ed70ced787c463570c6d832811434b055055fa79f07d2cc81bd2c932b488",
+      "published": "2026-12-27T03:09:47Z",
+      "group": "playing",
+      "access": "confined",
+      "name": "Performance overlay",
+      "author": "Ombra",
+      "description": "Shows your frame rate over the game, and tells you when your clips lose frames. Write the line yourself, with the graphics card's load, temperature and more.",
+      "icon": {
+        "url": "https://raw.githubusercontent.com/Zyrecx/ombra-addons/8fda4b6702f1c8ca5269c286c49ce1fd38259461/performance/icon.png",
+        "sha256": "fc580e9a7692d1b9307e79cda6bbd569d1ef3a8596c062ebf362a54c30b64da9"
+      },
+      "min_ombra": "0.4.0",
+      "l10n": {
+        "pt-BR": {
+          "name": "Painel de desempenho",
+          "description": "Mostra o FPS sobre o jogo e avisa quando seus clipes perdem quadros. Escreva a linha do seu jeito, com o uso e a temperatura da placa de vídeo e mais.",
+          "panels": {
+            "numbers": {
+              "title": "Desempenho"
+            }
+          },
+          "settings": {
+            "line": {
+              "title": "Texto",
+              "description": "O que o painel mostra. Um número que não pode ser lido aparece como –.",
+              "variables": {
+                "gpu_load": "Uso da GPU",
+                "gpu_temp": "Temperatura da GPU",
+                "gpu_power": "Energia da GPU",
+                "gpu_memory_clock": "Clock da memória da GPU",
+                "dropped": "Quadros perdidos"
+              }
+            },
+            "lost": {
+              "title": "Avisar quando os clipes perderem quadros",
+              "description": "Adiciona uma linha enquanto a gravação perde quadros."
+            }
+          }
+        },
+        "ru": {
+          "name": "Панель производительности",
+          "description": "Показывает FPS поверх игры и предупреждает, когда в клипах теряются кадры. Строку можно составить самому: загрузка и температура видеокарты и другое.",
+          "panels": {
+            "numbers": {
+              "title": "Производительность"
+            }
+          },
+          "settings": {
+            "line": {
+              "title": "Текст",
+              "description": "Что показывает панель. Если число нельзя узнать, вместо него «–».",
+              "variables": {
+                "gpu_load": "Загрузка GPU",
+                "gpu_temp": "Температура GPU",
+                "gpu_power": "Мощность GPU",
+                "gpu_memory_clock": "Частота памяти GPU",
+                "dropped": "Потеряно кадров"
+              }
+            },
+            "lost": {
+              "title": "Предупреждать о потере кадров",
+              "description": "Добавляет строку, пока в клипах теряются кадры."
+            }
+          }
+        },
+        "zh-CN": {
+          "name": "性能面板",
+          "description": "在游戏画面上显示帧率，并在剪辑丢帧时提醒你。显示的内容可以自己编写，还能加入显卡占用率、温度等信息。",
+          "panels": {
+            "numbers": {
+              "title": "性能"
+            }
+          },
+          "settings": {
+            "line": {
+              "title": "文本",
+              "description": "面板显示的内容。无法读取的数值显示为“–”。",
+              "variables": {
+                "gpu_load": "GPU 占用率",
+                "gpu_temp": "GPU 温度",
+                "gpu_power": "GPU 功耗",
+                "gpu_memory_clock": "GPU 显存频率",
+                "dropped": "丢失帧数"
+              }
+            },
+            "lost": {
+              "title": "剪辑丢帧时提醒",
+              "description": "录制的剪辑丢帧时多显示一行。"
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "motion-blur",
       "version": "0.1.0",
       "type": "addon",
